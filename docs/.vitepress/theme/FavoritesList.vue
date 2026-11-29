@@ -430,9 +430,9 @@ function neighborOf(entry: FavoriteEntry, group: string): string | undefined {
 }
 
 /**
- * Focus the next row, else its group's heading, else the New group button,
- * else the empty-state line. The last two are what catch a group that is no
- * longer rendered because its only favorite just went.
+ * Focus the next row, else its group's heading, else the heading of the group
+ * beside it, else the New group button, else the empty-state line. The
+ * adjacent heading is what catches a group that went with its last favorite.
  */
 function focusAfter(path: string | undefined, group: string, nearGroup?: string): void {
   void nextTick(() => {
@@ -605,15 +605,32 @@ function announce(message: string): void {
   });
 }
 
-function dismissToast(): void {
+function dismissToast(handedOff = false): void {
+  // Taking the offer away under the reader's own focus would drop them on the
+  // body, so a reader standing on it is moved and told. A caller that places
+  // focus itself says so.
+  const held =
+    !handedOff &&
+    document
+      .querySelector(".favorites-section .favorites-toast")
+      ?.contains(document.activeElement);
   toast.value = null;
   clearToastTimer();
+  if (!held) {
+    return;
+  }
+  void nextTick(() => {
+    if (!focus(".favorites-new-group")) {
+      focus(".favorites-empty");
+    }
+    announce("Undo is no longer available.");
+  });
 }
 
 /** An offer the reader can no longer see is withdrawn, along with the key that takes it. */
 watch(viewShown, (shown) => {
   if (!shown) {
-    dismissToast();
+    dismissToast(true);
   }
 });
 
@@ -745,7 +762,8 @@ function undoLast(moveFocus = true): void {
   if (back) {
     favoritesStore().setGroupCollapsed(groupOf(back), false);
   }
-  dismissToast();
+  // Undo places focus itself, or deliberately leaves it where the reader is.
+  dismissToast(true);
   if (!moveFocus) {
     announce("Undone.");
     return;
@@ -908,22 +926,24 @@ function cssEscape(value: string): string {
               </div>
             </template>
             <template v-else>
-              <button
-                type="button"
-                class="favorites-group-toggle"
-                :data-fav-group="group.name"
-                :aria-expanded="!isCollapsed(group.name)"
-                @click="toggleGroup(group.name)"
-              >
-                <span
-                  class="favorites-caret"
-                  :class="{ open: !isCollapsed(group.name) }"
-                  aria-hidden="true"
-                  >›</span
+              <h3 class="favorites-group-title">
+                <button
+                  type="button"
+                  class="favorites-group-toggle"
+                  :data-fav-group="group.name"
+                  :aria-expanded="!isCollapsed(group.name)"
+                  @click="toggleGroup(group.name)"
                 >
-                <span class="favorites-group-name">{{ group.name }}</span>
-                <span class="favorites-group-count">({{ group.entries.length }})</span>
-              </button>
+                  <span
+                    class="favorites-caret"
+                    :class="{ open: !isCollapsed(group.name) }"
+                    aria-hidden="true"
+                    >›</span
+                  >
+                  <span class="favorites-group-name">{{ group.name }}</span>
+                  <span class="favorites-group-count">({{ group.entries.length }})</span>
+                </button>
+              </h3>
               <button
                 v-if="group.name !== UNGROUPED"
                 type="button"

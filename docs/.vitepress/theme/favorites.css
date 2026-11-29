@@ -222,11 +222,22 @@
   min-height: 32px;
 }
 
+/* A heading, so a screen reader can move group to group rather than row by
+   row. A heading holding a button is not nested interaction. */
+.favorites-group-title {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+}
+
 .favorites-group-toggle {
   display: flex;
   flex: 1;
   align-items: center;
   gap: 6px;
+  width: 100%;
   min-width: 0;
   padding: 5px 4px;
   border-radius: 4px;

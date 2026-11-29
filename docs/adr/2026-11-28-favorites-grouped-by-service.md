@@ -121,6 +121,12 @@ that order is also the order of the category list in the map file. Manual order
 is a separate feature with its own storage and its own interaction, and it is
 not in this change.
 
+**Each group name is a heading with its fold button inside it.** A sighted
+reader sees the groups; a screen-reader reader needs to move between them
+without stepping through every row, and headings are how they do that. A
+heading holding a button is not nested interaction, so the button keeps the
+`aria-expanded` state and the focus hooks it already had.
+
 **The twenty-favorite cap is gone**, with the message on the page star that
 announced it. The grouped list is the reason the cap existed, and it no longer
 needs one.

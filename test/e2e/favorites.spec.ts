@@ -756,6 +756,20 @@ test.describe('grouped favorites view', () => {
       ]);
     });
 
+    test('each group is a heading, so a screen reader can move between them', async ({ page }) => {
+      await openView(page);
+      // The view's own h2, then one h3 per group, each holding its toggle.
+      await expect(view(page).getByRole('heading', { level: 3 })).toHaveText([
+        /^›?\s*Application integration\s*\(2\)$/,
+        /^›?\s*Framework\s*\(1\)$/,
+      ]);
+      const first = view(page).getByRole('heading', { level: 3 }).first();
+      await expect(first.getByRole('button', { name: /Application integration/ })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+    });
+
     test('a group folds and the choice is saved, with the count still on the heading', async ({ page }) => {
       await openView(page);
       const toggle = view(page).locator('.favorites-group-toggle').first();
