@@ -542,7 +542,7 @@ html[data-explorer-preview="on"] .favorites-empty {
 
   html[data-explorer-preview="on"] .VPSidebar.open .explorer-close {
     position: absolute;
-    top: 12px;
+    top: 6px;
     right: 10px;
     z-index: 1;
     display: block;
@@ -553,6 +553,11 @@ html[data-explorer-preview="on"] .favorites-empty {
     border: 0;
     background: none;
     color: var(--vp-c-text-1);
+  }
+
+  /* The Favorites heading is a 44px row, so the button sits lower than beside the 32px view name. */
+  html[data-explorer-preview="on"][data-explorer-view="favorites"] .VPSidebar.open .explorer-close {
+    top: 12px;
   }
 
   /* A 44px touch area; the visible control stays 20px. */

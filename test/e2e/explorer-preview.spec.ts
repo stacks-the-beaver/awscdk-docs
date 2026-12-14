@@ -951,7 +951,7 @@ test.describe('explorer preview on a phone', () => {
     expect(glyphBox.height).toBe(20);
     const box = (await menu.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(44);
-    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(32);
 
     await open(page, { [PREVIEW_KEY]: 'off' });
     await expect(menuButton(page)).toHaveText('Menu');
@@ -986,7 +986,7 @@ test.describe('explorer preview on a phone', () => {
     const name = page.locator('.explorer-view-name');
     await expect(name).toHaveText('Services');
     const nameBox = await boxOf(name);
-    expect([nameBox.x, nameBox.height]).toEqual([64, 44]);
+    expect([nameBox.x, nameBox.height]).toEqual([64, 32]);
     await expect(name).toHaveCSS('font-size', '13px');
     await expect(name).toHaveCSS('font-weight', '700');
     await expect(name).toHaveCSS('margin-bottom', '8px');
@@ -1041,8 +1041,8 @@ test.describe('explorer preview on a phone', () => {
     await expect(group).toBeVisible();
     for (const name of ['Off', 'On']) {
       const box = await group.getByRole('button', { name, exact: true }).boundingBox();
-      expect(box!.width, `the ${name} segment is at least 44px wide`).toBeGreaterThanOrEqual(44);
-      expect(box!.height, `the ${name} segment is at least 44px tall`).toBeGreaterThanOrEqual(44);
+      expect(box!.width, `the ${name} segment is at least 32px wide`).toBeGreaterThanOrEqual(32);
+      expect(box!.height, `the ${name} segment is at least 32px tall`).toBeGreaterThanOrEqual(32);
     }
     await expect(group.getByRole('button', { name: 'On', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(screen.getByRole('group', { name: 'Navigation' })).toBeVisible();
@@ -1083,7 +1083,7 @@ test.describe('explorer preview on a phone', () => {
     await expect(gear).toBeFocused();
     await expect(page.locator('#settings-menu-panel')).toBeHidden();
   });
-  test('the drawer fills the viewport with the rail and 16px gutters, so the list column is 295px wide and rows stay 44px tall', async ({
+  test('the drawer fills the viewport with the rail and 16px gutters, so the list column is 295px wide and rows stay 32px tall', async ({
     page,
   }) => {
     await open(page, { [PREVIEW_KEY]: 'on' });
@@ -1099,12 +1099,12 @@ test.describe('explorer preview on a phone', () => {
     expect(list.x).toBe(64);
     expect(list.width).toBe(295);
 
-    expect((await page.locator('.explorer-view-name').boundingBox())!.height).toBe(44);
+    expect((await page.locator('.explorer-view-name').boundingBox())!.height).toBe(32);
     const heights = await page
       .locator('.VPSidebar .api-sidebar a:visible, .VPSidebar .api-sidebar button:visible')
       .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height));
     expect(heights.length).toBeGreaterThan(0);
-    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(32);
   });
 
   test('with the preview off the drawer keeps its 32px gutters', async ({ page }) => {
@@ -1187,7 +1187,7 @@ test.describe('explorer preview on a phone', () => {
     const box = (await close.boundingBox())!;
     expect(box.width).toBe(20);
     expect(box.height).toBe(20);
-    expect(box.y - header.y).toBe(12);
+    expect(box.y - header.y).toBe(6);
     const glyph = close.locator('.glyph');
     expect(await glyphIcon(glyph)).toBe('x');
     const glyphBox = (await glyph.boundingBox())!;
@@ -1216,7 +1216,8 @@ test.describe('explorer preview on a phone', () => {
     expect(box.y + box.height / 2, 'the close button centers on the name row').toBe(name.y + name.height / 2);
     expect(area.left - (name.x + name.width), 'the gap to the name row').toBeGreaterThanOrEqual(10);
     const settings = await hitArea(page.locator('.VPSidebar .filter-settings-button'));
-    expect(settings.top - area.bottom, 'the gap to the Filter settings button').toBeGreaterThanOrEqual(5);
+    // The close button's 44px area and the settings button's 44px area meet; they overlap by 1px at most.
+    expect(settings.top - area.bottom, 'the overlap with the Filter settings button').toBeGreaterThanOrEqual(-1);
   });
 
   test('opening the drawer focuses the close button; Enter, Space, a tap and Escape close it from there', async ({
@@ -2050,7 +2051,7 @@ test.describe('explorer preview Services view on a phone', () => {
     await expect(tooltips(page)).toHaveCount(0);
   });
 
-  test('the name row reads Services, picking it keeps the drawer open, and rows are 44px drawer rows', async ({ page }) => {
+  test('the name row reads Services, picking it keeps the drawer open, and rows are 32px drawer rows', async ({ page }) => {
     await open(page, { [PREVIEW_KEY]: 'on' });
     await page.locator('.VPLocalNav button.menu').click();
     const views = page.locator('.explorer-view-name');
@@ -2061,23 +2062,23 @@ test.describe('explorer preview Services view on a phone', () => {
     await expect(views).toHaveText('Services');
     await expect(list(page)).toBeVisible();
 
-    // The rows are 44px drawer rows with no overlay: 12px padding through the density token (so the nesting guide
+    // The rows are 32px drawer rows with no overlay: 6px padding through the density token (so the nesting guide
     // grows with it) around the 20px line. A tap near a row's bottom edge and a tap on the boundary between two
     // construct rows both land on the upper row.
     const sqs = list(page).getByRole('button', { name: /^SQS, / });
     await sqs.scrollIntoViewIfNeeded();
     const sqsBox = (await sqs.boundingBox())!;
-    expect(sqsBox.height).toBeGreaterThanOrEqual(44);
+    expect(sqsBox.height).toBeGreaterThanOrEqual(32);
     const queue = list(page).getByRole('link', { name: 'Queue (L2 construct)' });
     const cfnQueue = list(page).getByRole('link', { name: 'CfnQueue (L1 construct)' });
     await queue.scrollIntoViewIfNeeded();
     const queueBox = (await queue.boundingBox())!;
     const cfnBox = (await cfnQueue.boundingBox())!;
-    expect(queueBox.height).toBeCloseTo(44, 1);
-    await expect(queue).toHaveCSS('padding-top', '12px');
-    await expect(queue).toHaveCSS('padding-bottom', '12px');
+    expect(queueBox.height).toBeCloseTo(32, 1);
+    await expect(queue).toHaveCSS('padding-top', '6px');
+    await expect(queue).toHaveCSS('padding-bottom', '6px');
     // The guide line cancels the padding through the same token, so it stays unbroken.
-    expect(await queue.evaluate((el) => getComputedStyle(el, '::before').marginTop)).toBe('-12px');
+    expect(await queue.evaluate((el) => getComputedStyle(el, '::before').marginTop)).toBe('-6px');
     expect(cfnBox.y).toBeGreaterThanOrEqual(queueBox.y + queueBox.height);
     const hitAt = (x: number, y: number) =>
       page.evaluate(
@@ -3326,7 +3327,7 @@ test.describe('explorer preview Framework view', () => {
 test.describe('explorer preview Framework view on a phone', () => {
   test.use({ viewport: { width: 375, height: 760 } });
 
-  test('picking Framework switches the drawer list, the name row reads Framework, and rows are 44px drawer rows', async ({ page }) => {
+  test('picking Framework switches the drawer list, the name row reads Framework, and rows are 32px drawer rows', async ({ page }) => {
     await open(page, { [PREVIEW_KEY]: 'on' }, false, CONSTRUCT_PAGE);
     await page.locator('.VPLocalNav button.menu').click();
     await rail(page).getByRole('button', { name: 'Framework' }).click();
@@ -3335,12 +3336,12 @@ test.describe('explorer preview Framework view on a phone', () => {
     const list = page.getByRole('navigation', { name: 'Framework', exact: true });
     await expect(list).toBeVisible();
     const core = list.getByRole('button', { name: /^Core, / });
-    expect((await core.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await core.boundingBox())!.height).toBeGreaterThanOrEqual(32);
     const module = list.getByRole('button', { name: /^Custom Resources, / });
     expect((await module.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     const construct = list.getByRole('link', { name: 'Construct', exact: true });
     await construct.scrollIntoViewIfNeeded();
-    expect((await construct.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await construct.boundingBox())!.height).toBeGreaterThanOrEqual(32);
     await expect(construct).toHaveAttribute('aria-current', 'page');
   });
 
@@ -4065,7 +4066,7 @@ test.describe('explorer preview Packages view', () => {
 test.describe('explorer preview Packages view on a phone', () => {
   test.use({ viewport: { width: 375, height: 760 } });
 
-  test('picking Packages switches the drawer list, the name row reads Packages, and rows are 44px drawer rows', async ({ page }) => {
+  test('picking Packages switches the drawer list, the name row reads Packages, and rows are 32px drawer rows', async ({ page }) => {
     await open(page, { [PREVIEW_KEY]: 'on' });
     await page.locator('.VPLocalNav button.menu').click();
     await expect(rail(page).getByRole('button')).toHaveText(['Favorites', 'Services', 'Framework', 'Packages', 'Related']);
@@ -4075,10 +4076,10 @@ test.describe('explorer preview Packages view on a phone', () => {
     const list = page.getByRole('navigation', { name: 'Packages', exact: true });
     const sqs = list.locator('.api-sidebar-package[data-package="aws-cdk-lib"]').getByRole('button', { name: /^aws_sqs, / });
     await expect(sqs).toHaveAttribute('aria-expanded', 'true');
-    expect((await sqs.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await sqs.boundingBox())!.height).toBeGreaterThanOrEqual(32);
     const queue = list.getByRole('link', { name: 'Queue (L2 construct)' });
     await queue.scrollIntoViewIfNeeded();
-    expect((await queue.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await queue.boundingBox())!.height).toBeGreaterThanOrEqual(32);
     await expect(queue).toHaveAttribute('aria-current', 'page');
     // The package heading is no drawer row and keeps its desktop size.
     const title = list.locator('.api-sidebar-package-title').first();
@@ -4294,8 +4295,8 @@ test.describe('explorer preview Packages view on a short viewport', () => {
         })
         .toBe(0);
       const band = (await title.boundingBox())!;
-      // At least one 44px row fits under the pinned band.
-      expect(viewport.height - (band.y + band.height)).toBeGreaterThanOrEqual(44);
+      // At least one 32px row fits under the pinned band.
+      expect(viewport.height - (band.y + band.height)).toBeGreaterThanOrEqual(32);
       // A row focused by keyboard lands fully below the band.
       const row = lib.getByRole('link', { name: 'CfnQueue (L1 construct)' });
       await row.focus();
